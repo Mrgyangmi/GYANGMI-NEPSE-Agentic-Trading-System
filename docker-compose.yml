@@ -33,6 +33,7 @@ services:
 
   backend:
     build: ./backend
+    restart: unless-stopped
     env_file: .env
     environment:
       DATABASE_URL: mysql+aiomysql://${MYSQL_USER:-gyangmi}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE:-gyangmi}?charset=utf8mb4
