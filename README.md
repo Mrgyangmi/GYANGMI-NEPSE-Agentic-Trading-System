@@ -41,6 +41,8 @@ cp .env.example .env          # set MYSQL_PASSWORD, MYSQL_ROOT_PASSWORD and DATA
 docker compose up --build     # mysql, redis, backend (runs migrations), frontend
 # API:      http://localhost:8000/docs
 # Terminal: http://localhost:5173
+# From your Mac, MySQL is on port 3307 and Redis on 6380 (so they don't clash with
+# a MySQL/Redis you may already run locally on 3306/6379).
 ```
 
 Without Docker (MySQL 8.0.16+ required, because older versions ignore CHECK constraints):
