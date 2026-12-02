@@ -1,0 +1,84 @@
+# GYANGMI — NEPSE Agentic Trading System
+
+A modular trading platform for the Nepal Stock Exchange: eight independent strategy agents,
+a central orchestrator, a deterministic risk engine, backtesting, paper trading and a
+professional dashboard.
+
+> **Current status: Phase 1 (Foundation).** No market data provider or broker is connected
+> yet, so the system shows every market and portfolio figure as `UNAVAILABLE`. That is
+> intentional: the system never fabricates prices, balances or connections.
+
+See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the design.
+
+## What exists now
+
+- **Backend** (FastAPI, SQLAlchemy 2, Alembic, PostgreSQL, structlog)
+  - Data-provider abstraction with a mandatory provenance envelope (`ProvenancedRecord`)
+    that enforces data state, timestamps and source. Payloads cannot be marked `UNAVAILABLE`,
+    and records that carry data must state their `as_of` time.
+  - Provider registry in the spec's priority order; every provider reports
+    `NOT_CONFIGURED` plus setup instructions.
+  - Broker abstraction; the only adapter truthfully reports "no live broker connected".
+  - Registry of the 8 agents with conservative default modes (Scalping `LIMITED`,
+    Arbitrage `RESEARCH_ONLY`, the others `SIGNAL_ONLY`). `LIVE` is impossible while
+    `LIVE_TRADING_ENABLED=false`.
+  - Market rules live in `config/market_rules.json`. All of them are **unverified**, so
+    market status reports `UNKNOWN` instead of guessing.
+  - Migration `0001_foundation`: data_sources, sectors, instruments, historical_candles
+    (with provenance columns and DB-level checks), trading_agents, agent_configurations,
+    audit_logs, system_logs. It seeds the 8 agents and the candidate data sources, all
+    `PENDING_REVIEW` and none marked as a production source. No market data is seeded.
+  - API: `/api/health`, `/api/system/health`, `/api/agents`, `/api/agents/{n}`,
+    `/api/market/status`, `/api/market/rules`, `/api/market/quote/{symbol}`.
+- **Frontend** (React 19, TypeScript, Vite, Tailwind v4): dark terminal shell with the
+  Dashboard, Agent Control and System Health views, plus a data-state badge on every figure.
+  Sections that are not built yet are clearly marked as such.
+
+## Run locally
+
+```bash
+cp .env.example .env          # set POSTGRES_PASSWORD and DATABASE_URL
+docker compose up --build     # postgres, redis, backend (runs migrations), frontend
+# API:      http://localhost:8000/docs
+# Terminal: http://localhost:5173
+```
+
+Without Docker:
+
+```bash
+cd backend && pip install -e ".[dev]"
+alembic upgrade head
+uvicorn app.main:app --reload
+cd ../frontend && npm install && npm run dev
+```
+
+## Checks
+
+```bash
+cd backend
+pytest                       # unit tests (no network, no market data)
+pytest -m integration        # needs DATABASE_URL pointing at a migrated real Postgres
+ruff check . && ruff format --check . && mypy app
+cd ../frontend && npm run build
+```
+
+## Before Phase 2 (decisions and inputs needed from you)
+
+1. **Market data source.** Which provider can you get authorized access to (NEPSE data
+   licence, licensed vendor, broker API, or ShareHub API key and terms)? Until one is
+   configured, charts, agents and backtests have nothing real to run on.
+2. **Market rules.** Fill in `config/market_rules.json` from the official NEPSE/SEBON/CDSC
+   notices (sessions, holidays, price bands, fees, CGT, settlement), each with its source.
+   A human sets `verified: true` after review.
+3. **Broker.** Find out whether your broker offers an official API. If none does, execution
+   stays paper-only.
+
+## Roadmap
+
+| Phase | Scope |
+|---|---|
+| 1 ✅ | Foundation: structure, backend, frontend, DB, migrations, health, provenance |
+| 2 | First real data provider, instruments/sectors load, OHLCV ingestion, verified calendar, charts |
+| 3 | Indicators, agents 4/5/8 on daily data, backtesting engine, announcements feed |
+| 4 | Risk engine, orchestrator, paper trading, auth/RBAC |
+| 5 | Intraday agents (if data allows), news NLP, broker adapter (if authorized) |

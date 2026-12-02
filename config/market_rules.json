@@ -1,0 +1,73 @@
+{
+  "_comment": "NEPSE market rules. Every rule must cite an official source and be marked verified=true by a human reviewer before the system relies on it. Unverified rules are reported as UNKNOWN and block any logic that depends on them.",
+  "exchange": "NEPSE",
+  "timezone": "Asia/Kathmandu",
+  "rules": {
+    "trading_days": {
+      "value": null,
+      "verified": false,
+      "source": null,
+      "notes": "Weekly trading days per NEPSE official notice."
+    },
+    "trading_sessions": {
+      "value": null,
+      "verified": false,
+      "source": null,
+      "notes": "Pre-open, continuous and closing session times per NEPSE official notice."
+    },
+    "holidays": {
+      "value": null,
+      "verified": false,
+      "source": null,
+      "notes": "Official NEPSE holiday calendar for the current fiscal year."
+    },
+    "price_band": {
+      "value": null,
+      "verified": false,
+      "source": null,
+      "notes": "Daily circuit / price limit rules, including any differences for newly listed securities."
+    },
+    "index_circuit_breaker": {
+      "value": null,
+      "verified": false,
+      "source": null,
+      "notes": "Market-wide halt thresholds."
+    },
+    "lot_size": {
+      "value": null,
+      "verified": false,
+      "source": null,
+      "notes": "Minimum order quantity / board lot rules."
+    },
+    "settlement_cycle": {
+      "value": null,
+      "verified": false,
+      "source": null,
+      "notes": "Settlement cycle per NEPSE/CDSC."
+    },
+    "brokerage_commission": {
+      "value": null,
+      "verified": false,
+      "source": null,
+      "notes": "Tiered brokerage commission schedule per SEBON."
+    },
+    "sebon_fee": {
+      "value": null,
+      "verified": false,
+      "source": null,
+      "notes": "SEBON regulatory fee."
+    },
+    "dp_charge": {
+      "value": null,
+      "verified": false,
+      "source": null,
+      "notes": "Depository participant charge per transaction."
+    },
+    "capital_gains_tax": {
+      "value": null,
+      "verified": false,
+      "source": null,
+      "notes": "CGT rates by holding period and investor type per current Finance Act."
+    }
+  }
+}
