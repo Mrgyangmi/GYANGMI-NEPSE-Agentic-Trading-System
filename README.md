@@ -45,6 +45,17 @@ docker compose up --build     # mysql, redis, backend (runs migrations), fronten
 # a MySQL/Redis you may already run locally on 3306/6379).
 ```
 
+### Run in GitHub Codespaces
+
+1. On the repo page: **Code → Codespaces → Create codespace on main**.
+2. Wait for setup. The Codespace creates `.env` with random passwords (`.devcontainer/setup-env.sh`)
+   and runs `docker compose up -d --build` on every start. The first start takes a few minutes.
+3. Open the **Ports** tab and open port **5173 (Dashboard)**.
+
+The dashboard calls the backend through its own `/api` proxy, so it works on the Codespaces URL
+(`*.app.github.dev`) without opening port 8000 to the browser. Stop the Codespace when you are
+done, because running Codespaces use your monthly quota.
+
 Without Docker (MySQL 8.0.16+ required, because older versions ignore CHECK constraints):
 
 ```bash

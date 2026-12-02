@@ -1,6 +1,8 @@
 // Typed client for the GYANGMI backend. No fallback data: if the API fails, callers get an error.
 
-const BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "http://localhost:8000";
+// Same-origin by default: the dev server proxies /api to the backend (see vite.config.ts).
+// Set VITE_API_BASE_URL only to point the UI at a different backend on purpose.
+const BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "";
 
 export type DataState =
   | "REAL_TIME"
