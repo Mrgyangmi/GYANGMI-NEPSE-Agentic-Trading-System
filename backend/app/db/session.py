@@ -1,7 +1,8 @@
-"""Async engine and session factory."""
+"""Async MySQL engine and session factory."""
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import AsyncIterator
 from functools import lru_cache
 
@@ -15,10 +16,18 @@ from sqlalchemy.ext.asyncio import (
 
 from app.core.config import get_settings
 
+# Every connection works in UTC so CURRENT_TIMESTAMP and stored values agree.
+MYSQL_CONNECT_ARGS = {"init_command": "SET time_zone = '+00:00'"}
+
 
 @lru_cache
 def get_engine(url: str | None = None) -> AsyncEngine:
-    return create_async_engine(url or get_settings().database_url, pool_pre_ping=True)
+    return create_async_engine(
+        url or get_settings().database_url,
+        pool_pre_ping=True,
+        pool_recycle=3600,  # stay under MySQL's wait_timeout
+        connect_args=MYSQL_CONNECT_ARGS,
+    )
 
 
 @lru_cache
@@ -33,8 +42,6 @@ async def get_session() -> AsyncIterator[AsyncSession]:
 
 async def ping_database(url: str | None = None, timeout_s: float = 3.0) -> tuple[bool, str | None]:
     """Return (ok, error_message). Never raises."""
-    import asyncio
-
     try:
         async with asyncio.timeout(timeout_s):
             async with get_engine(url).connect() as conn:

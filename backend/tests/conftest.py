@@ -19,7 +19,7 @@ from app.main import create_app
 def offline_settings() -> Settings:
     """Settings pointing at ports where nothing is listening."""
     return Settings(
-        database_url="postgresql+psycopg://nobody:nothing@127.0.0.1:1/none",
+        database_url="mysql+aiomysql://nobody:nothing@127.0.0.1:1/none",
         redis_url="redis://127.0.0.1:1/0",
         live_trading_enabled=False,
     )

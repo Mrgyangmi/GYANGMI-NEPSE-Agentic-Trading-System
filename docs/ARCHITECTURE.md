@@ -43,7 +43,7 @@ marks clearly what exists today versus what is planned.
 └────────┼─────────────────────────────────────────────────────────────────────┘
          │
   ┌──────▼──────┐   ┌──────────┐   ┌───────────────────────────┐
-  │ PostgreSQL  │   │  Redis   │   │ Workers (Celery/APScheduler)│
+  │  MySQL 8    │   │  Redis   │   │ Workers (Celery/APScheduler)│
   └─────────────┘   └──────────┘   └───────────────────────────┘
 ```
 
@@ -65,9 +65,26 @@ Planned packages (later phases): `orchestrator/`, `risk/`, `backtest/`, `paper/`
 
 ## Database
 
-PostgreSQL via SQLAlchemy 2.x ORM + Alembic. All timestamps are stored as
-`TIMESTAMPTZ` in UTC; conversion to `Asia/Kathmandu` (UTC+05:45) happens at the
-market-logic and display boundary.
+MySQL 8 (8.0.16 or later) via SQLAlchemy 2.x ORM + Alembic. The async app uses the
+`aiomysql` driver, and migrations use `PyMySQL`, which is derived automatically from the
+same `DATABASE_URL`. The schema is `utf8mb4` on InnoDB.
+
+**Timestamps.** MySQL has no timezone-aware column type, so every timestamp column uses
+the `UTCDateTime` type (`app/db/base.py`):
+- It is stored as `DATETIME(6)`, holding naive UTC.
+- Writes reject naive Python datetimes, so a local time can never be saved by mistake.
+- Reads always return timezone-aware UTC.
+
+Every connection runs `SET time_zone = '+00:00'`, so `CURRENT_TIMESTAMP(6)` defaults are
+UTC too. Conversion to `Asia/Kathmandu` (UTC+05:45) happens at the market-logic and
+display boundary.
+
+**MySQL-specific notes**
+- Enums are inline `ENUM` columns. JSON columns use MySQL `JSON`.
+- `CHECK` constraints (for example `high >= low`) are enforced from MySQL 8.0.16.
+- DDL is not transactional: a migration that fails partway leaves partial tables, so
+  always test migrations up and down before deploying.
+- MySQL will not drop an index that backs a foreign key, so downgrades drop whole tables.
 
 Phase 1 migration (`0001_foundation`) creates:
 

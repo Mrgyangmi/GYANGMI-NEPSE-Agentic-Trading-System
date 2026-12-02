@@ -12,7 +12,7 @@ See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the design.
 
 ## What exists now
 
-- **Backend** (FastAPI, SQLAlchemy 2, Alembic, PostgreSQL, structlog)
+- **Backend** (FastAPI, SQLAlchemy 2, Alembic, MySQL 8, structlog)
   - Data-provider abstraction with a mandatory provenance envelope (`ProvenancedRecord`)
     that enforces data state, timestamps and source. Payloads cannot be marked `UNAVAILABLE`,
     and records that carry data must state their `as_of` time.
@@ -37,15 +37,16 @@ See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the design.
 ## Run locally
 
 ```bash
-cp .env.example .env          # set POSTGRES_PASSWORD and DATABASE_URL
-docker compose up --build     # postgres, redis, backend (runs migrations), frontend
+cp .env.example .env          # set MYSQL_PASSWORD, MYSQL_ROOT_PASSWORD and DATABASE_URL
+docker compose up --build     # mysql, redis, backend (runs migrations), frontend
 # API:      http://localhost:8000/docs
 # Terminal: http://localhost:5173
 ```
 
-Without Docker:
+Without Docker (MySQL 8.0.16+ required, because older versions ignore CHECK constraints):
 
 ```bash
+# in MySQL: CREATE DATABASE gyangmi CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 cd backend && pip install -e ".[dev]"
 alembic upgrade head
 uvicorn app.main:app --reload
@@ -57,7 +58,7 @@ cd ../frontend && npm install && npm run dev
 ```bash
 cd backend
 pytest                       # unit tests (no network, no market data)
-pytest -m integration        # needs DATABASE_URL pointing at a migrated real Postgres
+pytest -m integration        # needs DATABASE_URL pointing at a migrated real MySQL 8
 ruff check . && ruff format --check . && mypy app
 cd ../frontend && npm run build
 ```

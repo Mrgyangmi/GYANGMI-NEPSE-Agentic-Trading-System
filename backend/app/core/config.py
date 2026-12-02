@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     app_env: str = "development"
     log_level: str = "INFO"
 
-    database_url: str = "postgresql+psycopg://gyangmi:gyangmi@localhost:5432/gyangmi"
+    database_url: str = "mysql+aiomysql://gyangmi:gyangmi@localhost:3306/gyangmi?charset=utf8mb4"
     redis_url: str = "redis://localhost:6379/0"
 
     # Hard safety switch. Even when true, orders still require the risk engine and an
@@ -30,6 +30,18 @@ class Settings(BaseSettings):
     sharehub_api_base_url: str | None = None
 
     cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:5173"])
+
+    @property
+    def sync_database_url(self) -> str:
+        """Synchronous (PyMySQL) URL used by Alembic migrations."""
+        return self.database_url.replace("+aiomysql", "+pymysql", 1)
+
+    @field_validator("database_url")
+    @classmethod
+    def _require_mysql(cls, v: str) -> str:
+        if not v.startswith("mysql+aiomysql://"):
+            raise ValueError("DATABASE_URL must use the mysql+aiomysql:// driver")
+        return v
 
     @field_validator("cors_origins", mode="before")
     @classmethod

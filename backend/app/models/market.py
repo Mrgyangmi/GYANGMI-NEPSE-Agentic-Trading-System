@@ -8,7 +8,6 @@ from decimal import Decimal
 from sqlalchemy import (
     BigInteger,
     CheckConstraint,
-    DateTime,
     Enum,
     ForeignKey,
     Index,
@@ -16,12 +15,11 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
-    func,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.enums import DataState
-from app.db.base import Base
+from app.db.base import UTC_NOW, Base, UTCDateTime
 
 PRICE = Numeric(18, 4)
 
@@ -48,7 +46,7 @@ class HistoricalCandle(Base):
     instrument_id: Mapped[int] = mapped_column(ForeignKey("instruments.id"))
     source_id: Mapped[int] = mapped_column(ForeignKey("data_sources.id"))
     timeframe: Mapped[str] = mapped_column(String(8))  # 1m, 5m, 1d, 1w
-    bar_start: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    bar_start: Mapped[datetime] = mapped_column(UTCDateTime())
     open: Mapped[Decimal] = mapped_column(PRICE)
     high: Mapped[Decimal] = mapped_column(PRICE)
     low: Mapped[Decimal] = mapped_column(PRICE)
@@ -59,7 +57,5 @@ class HistoricalCandle(Base):
 
     data_state: Mapped[DataState] = mapped_column(Enum(DataState, name="data_state"))
     source_reference: Mapped[str | None] = mapped_column(Text)
-    fetched_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    ingested_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default=func.now()
-    )
+    fetched_at: Mapped[datetime] = mapped_column(UTCDateTime())
+    ingested_at: Mapped[datetime] = mapped_column(UTCDateTime(), server_default=UTC_NOW)

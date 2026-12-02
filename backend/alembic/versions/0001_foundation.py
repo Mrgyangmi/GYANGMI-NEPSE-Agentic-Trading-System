@@ -2,13 +2,13 @@
 
 Revision ID: 0001
 Revises:
-Create Date: 2026-12-02 23:13:44.997382
+Create Date: 2026-12-02 23:24:00.802133
 """
 
 from collections.abc import Sequence
 
 import sqlalchemy as sa
-from sqlalchemy.dialects import postgresql
+from sqlalchemy.dialects import mysql
 
 from alembic import op
 
@@ -25,15 +25,15 @@ def upgrade() -> None:
         sa.Column("id", sa.BigInteger(), nullable=False),
         sa.Column(
             "occurred_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("now()"),
+            mysql.DATETIME(fsp=6),
+            server_default=sa.text("CURRENT_TIMESTAMP(6)"),
             nullable=False,
         ),
         sa.Column("actor", sa.String(length=100), nullable=False),
         sa.Column("action", sa.String(length=100), nullable=False),
         sa.Column("entity_type", sa.String(length=100), nullable=True),
         sa.Column("entity_id", sa.String(length=100), nullable=True),
-        sa.Column("details", postgresql.JSONB(astext_type=sa.Text()), nullable=False),
+        sa.Column("details", sa.JSON(), nullable=False),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_audit_logs")),
     )
     op.create_index(op.f("ix_audit_logs_action"), "audit_logs", ["action"], unique=False)
@@ -56,14 +56,14 @@ def upgrade() -> None:
         sa.Column("notes", sa.Text(), nullable=True),
         sa.Column(
             "created_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("now()"),
+            mysql.DATETIME(fsp=6),
+            server_default=sa.text("CURRENT_TIMESTAMP(6)"),
             nullable=False,
         ),
         sa.Column(
             "updated_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("now()"),
+            mysql.DATETIME(fsp=6),
+            server_default=sa.text("CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6)"),
             nullable=False,
         ),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_data_sources")),
@@ -76,14 +76,14 @@ def upgrade() -> None:
         sa.Column("name", sa.String(length=200), nullable=False),
         sa.Column(
             "created_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("now()"),
+            mysql.DATETIME(fsp=6),
+            server_default=sa.text("CURRENT_TIMESTAMP(6)"),
             nullable=False,
         ),
         sa.Column(
             "updated_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("now()"),
+            mysql.DATETIME(fsp=6),
+            server_default=sa.text("CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6)"),
             nullable=False,
         ),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_sectors")),
@@ -94,14 +94,14 @@ def upgrade() -> None:
         sa.Column("id", sa.BigInteger(), nullable=False),
         sa.Column(
             "occurred_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("now()"),
+            mysql.DATETIME(fsp=6),
+            server_default=sa.text("CURRENT_TIMESTAMP(6)"),
             nullable=False,
         ),
         sa.Column("level", sa.String(length=16), nullable=False),
         sa.Column("component", sa.String(length=100), nullable=False),
         sa.Column("message", sa.Text(), nullable=False),
-        sa.Column("context", postgresql.JSONB(astext_type=sa.Text()), nullable=False),
+        sa.Column("context", sa.JSON(), nullable=False),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_system_logs")),
     )
     op.create_index(op.f("ix_system_logs_component"), "system_logs", ["component"], unique=False)
@@ -144,14 +144,14 @@ def upgrade() -> None:
         sa.Column("mode_reason", sa.Text(), nullable=True),
         sa.Column(
             "created_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("now()"),
+            mysql.DATETIME(fsp=6),
+            server_default=sa.text("CURRENT_TIMESTAMP(6)"),
             nullable=False,
         ),
         sa.Column(
             "updated_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("now()"),
+            mysql.DATETIME(fsp=6),
+            server_default=sa.text("CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6)"),
             nullable=False,
         ),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_trading_agents")),
@@ -162,12 +162,12 @@ def upgrade() -> None:
         sa.Column("id", sa.Integer(), nullable=False),
         sa.Column("agent_id", sa.Integer(), nullable=False),
         sa.Column("version", sa.Integer(), nullable=False),
-        sa.Column("parameters", postgresql.JSONB(astext_type=sa.Text()), nullable=False),
+        sa.Column("parameters", sa.JSON(), nullable=False),
         sa.Column("created_by", sa.String(length=100), nullable=True),
         sa.Column(
             "created_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("now()"),
+            mysql.DATETIME(fsp=6),
+            server_default=sa.text("CURRENT_TIMESTAMP(6)"),
             nullable=False,
         ),
         sa.ForeignKeyConstraint(
@@ -194,14 +194,14 @@ def upgrade() -> None:
         sa.Column("source_id", sa.Integer(), nullable=True),
         sa.Column(
             "created_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("now()"),
+            mysql.DATETIME(fsp=6),
+            server_default=sa.text("CURRENT_TIMESTAMP(6)"),
             nullable=False,
         ),
         sa.Column(
             "updated_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("now()"),
+            mysql.DATETIME(fsp=6),
+            server_default=sa.text("CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6)"),
             nullable=False,
         ),
         sa.ForeignKeyConstraint(
@@ -221,7 +221,7 @@ def upgrade() -> None:
         sa.Column("instrument_id", sa.Integer(), nullable=False),
         sa.Column("source_id", sa.Integer(), nullable=False),
         sa.Column("timeframe", sa.String(length=8), nullable=False),
-        sa.Column("bar_start", sa.DateTime(timezone=True), nullable=False),
+        sa.Column("bar_start", mysql.DATETIME(fsp=6), nullable=False),
         sa.Column("open", sa.Numeric(precision=18, scale=4), nullable=False),
         sa.Column("high", sa.Numeric(precision=18, scale=4), nullable=False),
         sa.Column("low", sa.Numeric(precision=18, scale=4), nullable=False),
@@ -243,11 +243,11 @@ def upgrade() -> None:
             nullable=False,
         ),
         sa.Column("source_reference", sa.Text(), nullable=True),
-        sa.Column("fetched_at", sa.DateTime(timezone=True), nullable=False),
+        sa.Column("fetched_at", mysql.DATETIME(fsp=6), nullable=False),
         sa.Column(
             "ingested_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("now()"),
+            mysql.DATETIME(fsp=6),
+            server_default=sa.text("CURRENT_TIMESTAMP(6)"),
             nullable=False,
         ),
         sa.CheckConstraint(
@@ -283,16 +283,12 @@ def upgrade() -> None:
 def _seed() -> None:
     """Seed reference rows. No market data is seeded."""
     from app.agents.registry import AGENTS
-    from app.core.enums import AgentKind, AgentMode, AuthorizationStatus
-
-    def _enum(enum_cls: type, name: str) -> postgresql.ENUM:
-        return postgresql.ENUM(*[e.value for e in enum_cls], name=name, create_type=False)
 
     agents_t = sa.table(
         "trading_agents",
-        sa.column("kind", _enum(AgentKind, "agent_kind")),
+        sa.column("kind", sa.String),
         sa.column("name", sa.String),
-        sa.column("mode", _enum(AgentMode, "agent_mode")),
+        sa.column("mode", sa.String),
         sa.column("mode_reason", sa.Text),
     )
     op.bulk_insert(
@@ -313,9 +309,19 @@ def _seed() -> None:
         sa.column("name", sa.String),
         sa.column("provider_type", sa.String),
         sa.column("priority", sa.Integer),
-        sa.column("authorization_status", _enum(AuthorizationStatus, "authorization_status")),
+        sa.column("authorization_status", sa.String),
         sa.column("is_production_source", sa.Boolean),
     )
+    sources = [
+        ("nepse_official", "NEPSE official data access", "official"),
+        ("licensed_vendor", "Licensed NEPSE market-data vendor", "licensed"),
+        ("broker_market_data", "Authorized broker market-data API", "broker"),
+        ("company_disclosures", "Official company disclosures / annual reports", "official"),
+        ("sebon", "SEBON publications", "official"),
+        ("nrb", "NRB publications", "official"),
+        ("cdsc", "CDSC information", "official"),
+        ("sharehub", "ShareHub Nepal API", "public"),
+    ]
     op.bulk_insert(
         sources_t,
         [
@@ -327,46 +333,21 @@ def _seed() -> None:
                 "authorization_status": "PENDING_REVIEW",
                 "is_production_source": False,
             }
-            for i, (c, n, t) in enumerate(
-                [
-                    ("nepse_official", "NEPSE official data access", "official"),
-                    ("licensed_vendor", "Licensed NEPSE market-data vendor", "licensed"),
-                    ("broker_market_data", "Authorized broker market-data API", "broker"),
-                    (
-                        "company_disclosures",
-                        "Official company disclosures / annual reports",
-                        "official",
-                    ),
-                    ("sebon", "SEBON publications", "official"),
-                    ("nrb", "NRB publications", "official"),
-                    ("cdsc", "CDSC information", "official"),
-                    ("sharehub", "ShareHub Nepal API", "public"),
-                ],
-                start=1,
-            )
+            for i, (c, n, t) in enumerate(sources, start=1)
         ],
     )
 
 
 def downgrade() -> None:
+    # Dropping a table drops its indexes. Explicit drop_index fails on MySQL when the
+    # index backs a foreign key (error 1553), so only tables are dropped here.
     # ### commands auto generated by Alembic - please adjust! ###
-    op.drop_index("ix_historical_candles_lookup", table_name="historical_candles")
     op.drop_table("historical_candles")
-    op.drop_index(op.f("ix_instruments_symbol"), table_name="instruments")
-    op.drop_index(op.f("ix_instruments_sector_id"), table_name="instruments")
     op.drop_table("instruments")
-    op.drop_index(op.f("ix_agent_configurations_agent_id"), table_name="agent_configurations")
     op.drop_table("agent_configurations")
     op.drop_table("trading_agents")
-    op.drop_index(op.f("ix_system_logs_occurred_at"), table_name="system_logs")
-    op.drop_index(op.f("ix_system_logs_level"), table_name="system_logs")
-    op.drop_index(op.f("ix_system_logs_component"), table_name="system_logs")
     op.drop_table("system_logs")
     op.drop_table("sectors")
     op.drop_table("data_sources")
-    op.drop_index(op.f("ix_audit_logs_occurred_at"), table_name="audit_logs")
-    op.drop_index(op.f("ix_audit_logs_action"), table_name="audit_logs")
     op.drop_table("audit_logs")
     # ### end Alembic commands ###
-    for enum_name in ("data_state", "agent_kind", "agent_mode", "authorization_status"):
-        op.execute(f"DROP TYPE IF EXISTS {enum_name}")
