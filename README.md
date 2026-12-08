@@ -4,6 +4,9 @@ A modular trading platform for the Nepal Stock Exchange: eight independent strat
 a central orchestrator, a deterministic risk engine, backtesting, paper trading and a
 professional dashboard.
 
+**Live site:** https://gyangmi-nepse.onrender.com (free hosting: the first visit after a quiet
+period can take about 50 seconds)
+
 > **Current status: Phase 1 (Foundation).** No market data provider or broker is connected
 > yet, so the system shows every market and portfolio figure as `UNAVAILABLE`. That is
 > intentional: the system never fabricates prices, balances or connections.
