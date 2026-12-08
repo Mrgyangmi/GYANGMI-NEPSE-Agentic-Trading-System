@@ -43,3 +43,28 @@ def test_system_health_reports_failures_honestly(client: TestClient) -> None:
     assert h["broker"]["connection"] == "NOT_CONFIGURED"
     assert h["broker"]["capabilities"] == []
     assert all(p["connection"] == "NOT_CONFIGURED" for p in h["data_providers"])
+
+
+def test_database_url_built_from_parts() -> None:
+    from app.core.config import Settings
+
+    s = Settings(db_host="db.example", db_user="u.root", db_password="p@ss/word", db_name="nepse")  # noqa: S106
+    assert s.database_url == (
+        "mysql+aiomysql://u.root:p%40ss%2Fword@db.example:4000/nepse?charset=utf8mb4"
+    )
+
+
+def test_serves_built_frontend(tmp_path, offline_settings) -> None:  # type: ignore[no-untyped-def]
+    from fastapi.testclient import TestClient
+
+    from app.main import create_app
+
+    (tmp_path / "index.html").write_text("<html>dash</html>")
+    (tmp_path / "app.js").write_text("js")
+    offline_settings.static_dir = tmp_path
+    with TestClient(create_app(offline_settings)) as c:
+        assert c.get("/").text == "<html>dash</html>"
+        assert c.get("/agents").text == "<html>dash</html>"
+        assert c.get("/app.js").text == "js"
+        assert c.get("/api/health").json() == {"status": "ok"}
+        assert c.get("/api/nope").status_code == 404

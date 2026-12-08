@@ -4,9 +4,11 @@ from __future__ import annotations
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 
 from app.api.deps import AppContext
 from app.api.routes import agents, market, system
@@ -51,7 +53,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     for r in (system.router, agents.router, market.router):
         app.include_router(r, prefix="/api")
+    if settings.static_dir is not None and settings.static_dir.is_dir():
+        _serve_frontend(app, settings.static_dir.resolve())
     return app
+
+
+def _serve_frontend(app: FastAPI, root: Path) -> None:
+    """Serve the built dashboard (single-page app) from the same origin as the API."""
+    index = root / "index.html"
+
+    @app.get("/{path:path}", include_in_schema=False)
+    async def spa(path: str) -> FileResponse:
+        if path.startswith("api/") or path == "api":
+            raise HTTPException(status_code=404)
+        candidate = (root / path).resolve()
+        if path and candidate.is_file() and candidate.is_relative_to(root):
+            return FileResponse(candidate)
+        return FileResponse(index)
 
 
 app = create_app()

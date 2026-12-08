@@ -10,7 +10,7 @@ import app.models  # noqa: F401  (registers models)
 from alembic import context
 from app.core.config import get_settings
 from app.db.base import Base, UTCDateTime
-from app.db.session import MYSQL_CONNECT_ARGS
+from app.db.session import connect_args
 
 config = context.config
 if config.config_file_name is not None:
@@ -40,7 +40,7 @@ def run_migrations_offline() -> None:
 
 
 def run_migrations_online() -> None:
-    engine = create_engine(URL, poolclass=pool.NullPool, connect_args=MYSQL_CONNECT_ARGS)
+    engine = create_engine(URL, poolclass=pool.NullPool, connect_args=connect_args())
     with engine.connect() as connection:
         context.configure(
             connection=connection,

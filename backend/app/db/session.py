@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import asyncio
+import ssl
 from collections.abc import AsyncIterator
 from functools import lru_cache
+from typing import Any
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import (
@@ -17,7 +19,15 @@ from sqlalchemy.ext.asyncio import (
 from app.core.config import get_settings
 
 # Every connection works in UTC so CURRENT_TIMESTAMP and stored values agree.
-MYSQL_CONNECT_ARGS = {"init_command": "SET time_zone = '+00:00'"}
+MYSQL_CONNECT_ARGS: dict[str, Any] = {"init_command": "SET time_zone = '+00:00'"}
+
+
+def connect_args() -> dict[str, Any]:
+    """Driver connect args; adds a verifying TLS context when DB_SSL is true."""
+    args = dict(MYSQL_CONNECT_ARGS)
+    if get_settings().db_ssl:
+        args["ssl"] = ssl.create_default_context()
+    return args
 
 
 @lru_cache
@@ -26,7 +36,7 @@ def get_engine(url: str | None = None) -> AsyncEngine:
         url or get_settings().database_url,
         pool_pre_ping=True,
         pool_recycle=3600,  # stay under MySQL's wait_timeout
-        connect_args=MYSQL_CONNECT_ARGS,
+        connect_args=connect_args(),
     )
 
 

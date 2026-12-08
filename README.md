@@ -66,6 +66,22 @@ uvicorn app.main:app --reload
 cd ../frontend && npm install && npm run dev
 ```
 
+### Deploy as one web service (Render + TiDB Cloud / hosted MySQL)
+
+The root `Dockerfile` builds the dashboard and serves it from the backend on one URL. On
+start it creates the database if needed, runs migrations, then listens on `$PORT`.
+Set these environment variables instead of `DATABASE_URL`:
+
+| Variable | Example |
+|---|---|
+| `DB_HOST` | `gateway01.ap-southeast-1.prod.aws.tidbcloud.com` |
+| `DB_PORT` | `4000` |
+| `DB_USER` | `xxxxxxxx.root` |
+| `DB_PASSWORD` | your database password |
+| `DB_NAME` | `gyangmi_nepse` |
+| `DB_SSL` | `true` |
+| `REDIS_URL` | optional; health shows Redis as down without it |
+
 ## Checks
 
 ```bash
